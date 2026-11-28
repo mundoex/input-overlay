@@ -1,0 +1,4 @@
+#include "../src/resource.h"
+
+// First icon in the exe = the icon Explorer shows.
+IDI_APP ICON "app.ico"

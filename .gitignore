@@ -1,0 +1,25 @@
+# Build output (dev + release)
+build/
+out/
+
+# CMake
+CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Compiler / linker leftovers
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exe
+*.res
+
+# Local settings (the app uses %APPDATA%\InputOverlay\config.ini)
+config.ini
