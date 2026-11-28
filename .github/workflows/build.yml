@@ -14,28 +14,25 @@ jobs:
   release:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      # Uses whatever Visual Studio the runner has, e.g. "Visual Studio 17 2022"
-      # (the local preset hard-codes 2022; runner images move to newer versions over time).
+      # Puts the runner's MSVC (cl, link, rc, nmake) on PATH for x64, whatever
+      # Visual Studio version the image ships - no generator name to guess.
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
       - name: Configure
-        shell: pwsh
-        run: |
-          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          $major = (& $vswhere -latest -property installationVersion).Split('.')[0]
-          $year = & $vswhere -latest -property catalog_productLineVersion
-          $generator = "Visual Studio $major $year"
-          Write-Host "Generator: $generator"
-          cmake -S . -B build -G $generator -A x64
+        run: cmake -S . -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release
 
       - name: Build (Release)
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build
 
       - name: Upload exe
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: input-overlay
-          path: build/Release/input-overlay.exe
+          path: build/input-overlay.exe
           if-no-files-found: error
 
       # Pushing a tag like v1.0.0 also publishes a GitHub Release with the exe attached.
@@ -43,5 +40,5 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: build/Release/input-overlay.exe
+          files: build/input-overlay.exe
           generate_release_notes: true
